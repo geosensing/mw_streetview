@@ -107,7 +107,9 @@ def main():
     regional.to_csv(dest / "regional_pedestrians.csv", index=False)
     regional["region"] = regional.region.replace(
         {
-            "Middle East, North Africa, Afghanistan & Pakistan": "MENA, Afghanistan & Pakistan"
+            "Middle East, North Africa, Afghanistan & Pakistan": (
+                "MENA, Afghanistan & Pakistan"
+            )
         }
     )
     regional.to_latex(

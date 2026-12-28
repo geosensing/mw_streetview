@@ -1,4 +1,4 @@
-"""Rank frozen locations and check round-one capture years without downloading images."""
+"""Rank locations and check capture years without downloading images."""
 
 import hashlib
 import threading
@@ -25,7 +25,7 @@ COUNT_COLUMNS = [
     "capture_year",
     "date_precision",
 ]
-ID_COLUMNS = ["location_id", "pano_id", "lookup_utc"]
+ID_COLUMNS = ["location_id", "pano_id", "lookup_utc", "lookup_status"]
 
 
 @click.command()
@@ -133,12 +133,18 @@ def main(source, output, reserves, all_locations):
             ids = output / f"{unit}-ids.csv"
             counts = output / f"{unit}-counts.csv"
             if ids.exists() and counts.exists():
+                if "lookup_status" not in pd.read_csv(ids, nrows=0):
+                    if pd.read_csv(counts).status.eq("UNKNOWN_ERROR").any():
+                        raise click.ClickException(
+                            f"{ids} lacks row statuses for recorded pilot errors. "
+                            "Use a new output directory."
+                        )
                 continue
             categories = Counter()
             rows = []
             for record, category in pool.map(lookup, group.itertuples()):
                 categories[category] += 1
-                rows.append(record)
+                rows.append((*record, category[3]))
             with atomic_path(ids) as tmp:
                 pd.DataFrame(rows, columns=ID_COLUMNS).to_csv(tmp, index=False)
             with atomic_path(counts) as tmp:
@@ -188,7 +194,7 @@ def fill_reserves(frame, output, lookup, all_locations=False):
                             (*record, category[3])
                             for record, category in pool.map(lookup, batch.itertuples())
                         ],
-                        columns=[*ID_COLUMNS, "lookup_status"],
+                        columns=ID_COLUMNS,
                     )
                     with atomic_path(checkpoint) as tmp:
                         hits.to_csv(tmp, index=False)

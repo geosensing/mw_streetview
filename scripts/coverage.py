@@ -41,6 +41,11 @@ def main():
     df["covered"] = df.panorama_key.ne("")
     assert df.covered.eq(df.coverage_state.isin(["selected", "matched_reserve"])).all()
     df["lookup_error"] = df.coverage_state.eq("lookup_error")
+    pilot = df[df.rank_in_city.le(100) & ~df.lookup_error]
+    if pilot.empty:
+        raise click.ClickException("No resolved pilot lookups")
+    if df.groupby("sampling_unit").lookup_error.all().any():
+        raise click.ClickException("Every city needs a resolved coverage lookup")
     output.mkdir(exist_ok=True, parents=True)
     tables = {}
     for label, cols in {
@@ -170,7 +175,6 @@ def main():
             )
 
     by_city = df.groupby("sampling_unit").covered.sum()
-    pilot = df[df.rank_in_city.le(100)]
     issued = df.coverage_state.eq("selected")
     values = {
         "RegionHigh": f"{region['mean'].max():.1f}",
