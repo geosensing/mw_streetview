@@ -97,9 +97,13 @@ def main():
         if line.strip()
     ]
     muse = pd.DataFrame(muse_rows).drop_duplicates(subset=["location_id"], keep="last")
+    assert muse["model"].nunique() == 1, "Mixed models in follow-up Muse ledger"
+    assert (
+        muse["prompt_sha256"].nunique() == 1
+    ), "Mixed prompt hashes in follow-up Muse ledger"
 
     fup = acq.merge(
-        det[["location_id", "n_person"]],
+        det[["location_id", "sha256", "n_person"]],
         on="location_id",
         how="left",
         validate="one_to_one",
@@ -110,11 +114,16 @@ def main():
     assert not missing_muse, f"Missing {len(missing_muse)} follow-up Muse counts"
 
     fup = fup.merge(
-        muse[["location_id", *MUSE_COLS]],
+        muse[["location_id", "sha256", *MUSE_COLS]],
         on="location_id",
         how="left",
         validate="one_to_one",
+        suffixes=("", "_muse"),
     )
+    scored = fup["sha256_muse"].notna()
+    assert (
+        fup.loc[scored, "sha256"].eq(fup.loc[scored, "sha256_muse"]).all()
+    ), "Image hash mismatch between detector and Muse counts"
     fup = fup.merge(
         lookup[["city", "start_id", "road_type"]],
         on=["city", "start_id"],

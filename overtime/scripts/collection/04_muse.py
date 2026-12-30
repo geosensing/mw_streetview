@@ -93,7 +93,22 @@ def main():
 
     out_path = folder / "muse_counts.jsonl"
     done = load_done(out_path)
-    pending = [r for r in records if r[0] not in done]
+    pending = []
+    for rec in records:
+        loc, _, _, sha, _ = rec
+        cached = done.get(loc)
+        if cached is not None:
+            if (
+                cached.get("model") != args.model
+                or cached.get("sha256") != sha
+                or cached.get("prompt_sha256") != BASELINE_PROMPT_SHA
+            ):
+                raise ValueError(
+                    f"Cached Muse record for {loc} does not match requested "
+                    f"model/image/prompt; use a fresh output directory."
+                )
+            continue
+        pending.append(rec)
     print(
         f"Model={args.model} total_pos={len(records)} "
         f"already_done={len(records) - len(pending)} pending={len(pending)} "

@@ -195,6 +195,25 @@ def main():
     dhaka_grp["ped_women_pct"] = 100.0 * dhaka_grp.women_ped / dhaka_grp.ped_n
     dhaka_grp.to_csv(tabs / "dhaka_cross_section.csv", index=False)
 
+    d_ref = dhaka_2026[dhaka_2026.refresh_state.eq("refreshed")]
+    d_new = dhaka_2026[dhaka_2026.refresh_state.eq("new_coverage")]
+    wr = d_ref.women_count.fillna(0).to_numpy(dtype=float)
+    mr = d_ref.men_count.fillna(0).to_numpy(dtype=float)
+    wn = d_new.women_count.fillna(0).to_numpy(dtype=float)
+    mn = d_new.men_count.fillna(0).to_numpy(dtype=float)
+    rng = np.random.default_rng(42)
+    ir = rng.integers(0, len(wr), size=(4000, len(wr)))
+    in_ = rng.integers(0, len(wn), size=(4000, len(wn)))
+    b_ref = 100.0 * wr[ir].sum(axis=1) / (wr[ir].sum(axis=1) + mr[ir].sum(axis=1))
+    b_new = 100.0 * wn[in_].sum(axis=1) / (wn[in_].sum(axis=1) + mn[in_].sum(axis=1))
+    d_diff = b_new - b_ref
+    dhaka_diff_pp = float(
+        dhaka_grp.set_index("refresh_state").at["new_coverage", "ped_women_pct"]
+        - dhaka_grp.set_index("refresh_state").at["refreshed", "ped_women_pct"]
+    )
+    dhaka_se_pp = float(np.std(d_diff, ddof=1))
+    dhaka_ci_lo, dhaka_ci_hi = np.percentile(d_diff, [2.5, 97.5])
+
     # 4. Two-panel figure: pedestrians (5 cities) & two-wheeler riders (4 cities)
     plt.switch_backend("Agg")
     order = summary.sort_values("fup_ped_women_pct").reset_index(drop=True)
@@ -279,6 +298,10 @@ def main():
         "OTDhakaNewPct": f"{dhaka_cs.at['new_coverage', 'ped_women_pct']:.1f}",
         "OTDhakaRefN": int(dhaka_cs.at["refreshed", "ped_n"]),
         "OTDhakaNewN": int(dhaka_cs.at["new_coverage", "ped_n"]),
+        "OTDhakaDiff": f"{dhaka_diff_pp:+.1f}",
+        "OTDhakaSE": f"{dhaka_se_pp:.1f}",
+        "OTDhakaCILo": f"{dhaka_ci_lo:+.1f}",
+        "OTDhakaCIHi": f"{dhaka_ci_hi:+.1f}",
         "OTJakartaRiderOld": f"{by_city.at['jakarta', 'base_rider_women_pct']:.1f}",
         "OTJakartaRiderNew": f"{by_city.at['jakarta', 'fup_rider_women_pct']:.1f}",
         "OTJakartaRiderDiff": f"{by_city.at['jakarta', 'rider_diff_pp']:+.1f}",
