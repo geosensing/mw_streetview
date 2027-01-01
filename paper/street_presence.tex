@@ -3,6 +3,7 @@
 \input{../tabs/numbers}
 \input{../tabs/reference}
 \input{../tabs/sightings}
+\input{../overtime/tabs/numbers}
 \title{Measuring Women's and Men's Presence on Urban Streets:\\
   Evidence from Google Street View in \Sites{} Cities}
 \author{Working paper for discussion}
@@ -83,6 +84,27 @@ A pooled comparison mixes differences between cities with differences among stre
 \input{../tabs/routes}\end{table}
 
 Pooling across cities puts walking routes above ordinary streets in match rate. The order reverses when each walking route is compared with ordinary streets in its own city. The within-city difference averages \WalkGap{} percentage points for walking routes and \ServiceGap{} for service roads. These comparisons describe the frozen sample. They do not show whether the listed street was visible, whether differences reflect mapping practices, or whether Google preferentially photographed streets with more pedestrians. Route verification matters particularly for narrow paths next to major roads. A missing photograph provides no evidence about how many people used the path.
+
+\subsection{Change over time at matched major-road locations}
+Cross-sectional comparisons across cities leave open whether women's street presence is shifting over time and whether expanding Street View coverage alters what a city-level average measures. To examine both questions while holding street locations and camera angles fixed, we revisit the \OTStarts{} major-road start coordinates sampled in late 2017 by \citet{laohaprapanon2018streetsense} across Bangkok, Dhaka, Jakarta, Lagos (1,000 segments each), and Wayne County, Michigan (5,000 segments). Unlike the 98-city frame, that sample covers arterial and collector routes (\texttt{trunk}, \texttt{primary}, \texttt{secondary}, and \texttt{tertiary}) at fixed cardinal heading $0^\circ$, zero pitch, and a $90^\circ$ field of view.
+
+We queried Google's metadata endpoint for all \OTStarts{} baseline coordinates in December 2026. Of the \OTBaseCovered{} locations that returned a panorama in 2017, \OTRefreshed{} (\OTRefreshPct\%) now return a distinct panorama with a strictly later capture month, spanning median gaps of 7 to 11 years. In Dhaka, major-road coverage expanded from \OTDhakaCovOld\% to \OTDhakaCovNew\%, adding \OTDhakaNewCov{} newly covered locations. We downloaded \OTFupAcquired{} follow-up $640\times640$ images (all \OTRefreshed{} refreshed coordinates plus Dhaka's \OTDhakaNewCov{} newly covered locations) and screened both the archived 2017 photographs and the 2026 photographs with the same YOLO11s detector ($\text{score} \ge 0.15$). We scored all \OTFupSent{} detector-positive follow-up images with Muse (\texttt{muse-spark-1.3}) using the identical prompt and response schema used for the baseline archive (\texttt{muse-spark-1.3-contributor}; a 20-image calibration check on baseline photographs confirmed close agreement across both model aliases).
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.94\linewidth]{../overtime/figs/overtime_change.pdf}
+\caption{Change in women's share of classified sightings at matched major-road coordinates between the 2013--2017 baseline and the 2024--2026 follow-up (heading $0^\circ$). The right panel omits Wayne County, Michigan, where only one classified two-wheeler rider appeared in each wave.}\label{fig:overtime}
+\end{figure}
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Paired over-time comparison at refreshed major-road locations (heading $0^\circ$).}
+\label{tab:overtime}
+\input{../overtime/tabs/overtime}
+\par\smallskip\parbox{.94\linewidth}{\footnotesize Columns 4--7 report women's share of classified pedestrian sightings in the 2017 baseline and 2026 follow-up, their paired difference in percentage points, and 95\% confidence intervals from 4,000 location-level cluster bootstrap resamples. The final column reports women's share of classified two-wheeler riders and its change in percentage points (omitted where fewer than 10 riders were classified per wave).}
+\end{table}
+
+Table~\ref{tab:overtime} and Figure~\ref{fig:overtime} summarize the paired comparisons. Across all five sites, women's share of classified pedestrians on major roads changed little over seven to eleven years: every 95\% location-clustered confidence interval includes zero, and the cross-city ordering---lowest in Dhaka, higher in Jakarta and Lagos, and highest in Bangkok and Wayne County---remained intact. By contrast, women's share of classified two-wheeler riders in Jakarta rose from \OTJakartaRiderOld\% (\OTJakartaRiderOldN{} riders) to \OTJakartaRiderNew\% (\OTJakartaRiderNewN{} riders), a paired increase of \OTJakartaRiderDiff{} percentage points (SE \OTJakartaRiderSE{} pp), while rider shares in Bangkok, Dhaka, and Lagos showed no comparable movement.
+
+Dhaka's expansion from \OTDhakaCovOld\% to \OTDhakaCovNew\% coverage shows why paired locations matter when coverage changes. Among the 2026 Dhaka photographs, women accounted for \OTDhakaRefPct\% of classified pedestrians (\OTDhakaRefN{} sightings) on the 240 streets already covered in 2017, compared with \OTDhakaNewPct\% (\OTDhakaNewN{} sightings) on the \OTDhakaNewCov{} streets added since 2017 (\OTDhakaDiff{} percentage points, SE \OTDhakaSE{} pp, 95\% CI [\OTDhakaCILo{}, \OTDhakaCIHi{}]). That difference is imprecise and could reflect either selection in which routes Google photographed earlier or sampling noise. Holding coordinates and headings fixed removes route-composition drift, though Google metadata still provides only capture month rather than time of day or day of week, so capture-timing differences remain a source of noise in paired comparisons.
 
 \section{Discussion and Limitations}
 \subsection{Streets without imagery}
